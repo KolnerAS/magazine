@@ -1,0 +1,66 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { getAllCategories } from '../config/templates';
+
+export async function getStaticPaths() {
+  const allArticles = await getCollection('articles');
+  const allCategories = getAllCategories();
+
+  return allCategories.map(category => ({
+    params: { category: category.toLowerCase() },
+    props: {
+      category,
+      articles: allArticles
+        .filter(a => a.data.category === category)
+        .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()),
+    },
+  }));
+}
+
+const { category, articles } = Astro.props;
+---
+
+<BaseLayout title={category}>
+  <div class="container">
+    <h1 class="category-heading">{category}</h1>
+
+    {articles.length > 0 ? (
+      <div class="grid">
+        {articles.map(article => (
+          <ArticleCard article={article} />
+        ))}
+      </div>
+    ) : (
+      <p class="empty">No articles in this category yet.</p>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  .category-heading {
+    font-family: var(--font-serif);
+    font-size: 2.5rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--color-border);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2rem;
+  }
+
+  .empty {
+    color: var(--color-muted);
+    font-size: 1rem;
+  }
+</style>

@@ -1,0 +1,68 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+
+const allArticles = await getCollection('articles');
+const sorted = allArticles.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const hero = sorted.find(a => a.data.featured) ?? sorted[0];
+const rest = sorted.filter(a => a !== hero);
+---
+
+<BaseLayout title="Home">
+  {hero && (
+    <section class="hero-section">
+      <div class="container">
+        <ArticleCard article={hero} featured={true} />
+      </div>
+    </section>
+  )}
+
+  <section class="latest-section">
+    <div class="container">
+      <h2 class="section-label">Latest</h2>
+      <div class="grid">
+        {rest.map(article => (
+          <ArticleCard article={article} />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-section {
+    background: #fff;
+    border-bottom: 1px solid var(--color-border);
+    padding: 2rem 0;
+  }
+
+  .latest-section {
+    padding: 2.5rem 0 4rem;
+  }
+
+  .container {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+
+  .section-label {
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-muted);
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: 1.5rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2rem;
+  }
+</style>

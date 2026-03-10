@@ -1,0 +1,210 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { templates, getAccentColor } from '../config/templates';
+import type { TemplateKey } from '../config/templates';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  article: CollectionEntry<'articles'>;
+}
+
+const { article } = Astro.props;
+const { title, ingress, image, imageAlt, category, author, pubDate, template } = article.data;
+
+const accentColor = getAccentColor(template as TemplateKey);
+const templateLabel = templates[template as TemplateKey].label;
+const categoryUrl = `/${category.toLowerCase()}`;
+const dateStr = pubDate.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<BaseLayout title={title} description={ingress}>
+  <article class="article" style={`--accent: ${accentColor}`}>
+
+    {image && (
+      <div class="article-hero">
+        <img src={image} alt={imageAlt ?? title} />
+      </div>
+    )}
+
+    <div class="article-container">
+      <div class="article-meta-top">
+        <a href={categoryUrl} class="article-category">{category}</a>
+        <span class="article-template-badge">{templateLabel}</span>
+      </div>
+
+      <h1 class="article-title">{title}</h1>
+
+      <p class="article-ingress">{ingress}</p>
+
+      <div class="article-byline">
+        {author && <span class="article-author">{author}</span>}
+        <time datetime={pubDate.toISOString()}>{dateStr}</time>
+      </div>
+
+      <div class="article-body">
+        <slot />
+      </div>
+
+      <div class="article-footer">
+        <a href={categoryUrl} class="back-link">&larr; More in {category}</a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .article-hero img {
+    width: 100%;
+    max-height: 520px;
+    object-fit: cover;
+  }
+
+  .article-container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 5rem;
+  }
+
+  .article-meta-top {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .article-category {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+  }
+
+  .article-category:hover {
+    text-decoration: underline;
+  }
+
+  .article-template-badge {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
+    padding: 0.2rem 0.55rem;
+    border: 1px solid var(--color-border);
+    border-radius: 2px;
+  }
+
+  .article-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    line-height: 1.15;
+    margin-bottom: 1.25rem;
+  }
+
+  .article-ingress {
+    font-size: 1.2rem;
+    line-height: 1.65;
+    color: var(--color-muted);
+    font-style: italic;
+    border-left: 3px solid var(--accent);
+    padding-left: 1.1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .article-byline {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.82rem;
+    color: var(--color-muted);
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: 2.5rem;
+  }
+
+  .article-author {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  /* Richtext body */
+  .article-body {
+    font-size: 1.05rem;
+    line-height: 1.85;
+  }
+
+  .article-body :global(h2) {
+    font-family: var(--font-serif);
+    font-size: 1.65rem;
+    line-height: 1.25;
+    margin: 2.5rem 0 0.75rem;
+  }
+
+  .article-body :global(h3) {
+    font-family: var(--font-serif);
+    font-size: 1.3rem;
+    margin: 2rem 0 0.5rem;
+  }
+
+  .article-body :global(p) {
+    margin-bottom: 1.4rem;
+  }
+
+  .article-body :global(blockquote) {
+    border-left: 3px solid var(--accent);
+    margin: 2rem 0;
+    padding: 0.5rem 1.25rem;
+    color: var(--color-muted);
+    font-style: italic;
+    font-size: 1.1rem;
+  }
+
+  .article-body :global(ul),
+  .article-body :global(ol) {
+    padding-left: 1.75rem;
+    margin-bottom: 1.4rem;
+  }
+
+  .article-body :global(li) {
+    margin-bottom: 0.4rem;
+  }
+
+  .article-body :global(strong) {
+    font-weight: 600;
+  }
+
+  .article-body :global(em) {
+    font-style: italic;
+  }
+
+  .article-body :global(img) {
+    width: 100%;
+    border-radius: 4px;
+    margin: 2rem 0;
+  }
+
+  .article-body :global(hr) {
+    border: none;
+    border-top: 1px solid var(--color-border);
+    margin: 2.5rem 0;
+  }
+
+  .article-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .back-link {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+  }
+</style>

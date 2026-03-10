@@ -1,0 +1,167 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getAccentColor } from '../config/templates';
+import type { TemplateKey } from '../config/templates';
+
+interface Props {
+  article: CollectionEntry<'articles'>;
+  featured?: boolean;
+}
+
+const { article, featured = false } = Astro.props;
+const { title, ingress, image, imageAlt, category, author, pubDate, template } = article.data;
+
+const url = `/articles/${article.slug}`;
+const categoryUrl = `/${category.toLowerCase()}`;
+const accentColor = getAccentColor(template as TemplateKey);
+const dateStr = pubDate.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<article class:list={['card', { featured }]} style={`--accent: ${accentColor}`}>
+  {image && (
+    <a href={url} class="card-image-wrap" tabindex="-1" aria-hidden="true">
+      <img src={image} alt={imageAlt ?? title} class="card-image" loading="lazy" />
+    </a>
+  )}
+  <div class="card-body">
+    <a href={categoryUrl} class="card-category">{category}</a>
+    <h2 class="card-title">
+      <a href={url}>{title}</a>
+    </h2>
+    <p class="card-ingress">{ingress}</p>
+    <div class="card-meta">
+      {author && <span class="card-author">{author}</span>}
+      <time datetime={pubDate.toISOString()}>{dateStr}</time>
+    </div>
+  </div>
+</article>
+
+<style>
+  .card {
+    background: #fff;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  }
+
+  .card-image-wrap {
+    display: block;
+    overflow: hidden;
+  }
+
+  .card-image {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    transition: transform 0.3s;
+  }
+
+  .card-image-wrap:hover .card-image {
+    transform: scale(1.03);
+  }
+
+  .card-body {
+    padding: 1.25rem 1.5rem 1.5rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card-category {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  .card-title {
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    line-height: 1.3;
+    margin-bottom: 0.6rem;
+  }
+
+  .card-title a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+
+  .card-ingress {
+    font-size: 0.9rem;
+    color: var(--color-muted);
+    line-height: 1.6;
+    flex: 1;
+    margin-bottom: 1rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-meta {
+    font-size: 0.78rem;
+    color: var(--color-muted);
+    display: flex;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .card-author {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  /* Featured (hero) variant */
+  .card.featured {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .card.featured .card-image {
+    height: 100%;
+    min-height: 380px;
+  }
+
+  .card.featured .card-body {
+    padding: 2rem 2rem 2rem;
+    justify-content: center;
+  }
+
+  .card.featured .card-title {
+    font-size: 2rem;
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+  }
+
+  .card.featured .card-ingress {
+    font-size: 1rem;
+    -webkit-line-clamp: 5;
+  }
+
+  @media (max-width: 680px) {
+    .card.featured {
+      grid-template-columns: 1fr;
+    }
+
+    .card.featured .card-image {
+      min-height: 240px;
+    }
+  }
+</style>
